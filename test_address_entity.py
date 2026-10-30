@@ -2,16 +2,16 @@
 from agents.address_entity import get_address_exposure
 
 
-def main():
-    # Real CIN from your database output
-    cin = "U45201UP2005PTC029728"
+def test_address_entity():
+    # Real CIN from database
+    cin = "AAA-0034"
 
     result = get_address_exposure(cin)
     print("Address exposure:", result)
 
     assert result["evaluated"] is True
-    assert result["shared_count"] == 72
-    assert result["building_company_count"] == 293
+    assert result["shared_count"] == 12
+    assert result["building_company_count"] == 12
 
     print("PASS: Precomputed address counts verified.")
 
@@ -23,4 +23,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    test_address_entity()

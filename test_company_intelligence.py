@@ -2,15 +2,14 @@
 from agents.company_intelligence import get_company
 
 
-# Replace these with 3 actual CINs from your database.
 KNOWN_CINS = [
-    "AAD-9470",
-    "AAS-8224",
-    "AAV-2177",
+    "AAA-0034",
+    "AAA-0103",
+    "AAA-0105",
 ]
 
 
-def main():
+def test_company_intelligence():
     for cin in KNOWN_CINS:
         company = get_company(cin)
 
@@ -31,4 +30,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    test_company_intelligence()

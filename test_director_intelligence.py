@@ -6,22 +6,16 @@ from agents.director_intelligence import (
 )
 
 
-def main():
+def test_director_intelligence():
     # Use a real company already present in your database.
-    cin = "U24233UP2015PLC072322"
+    cin = "AAA-0034"
 
     company = get_company(cin)
     assert company is not None, "Test company was not found"
 
     directors = get_company_directors(cin)
     print("Directors found:", len(directors))
-
-    if not directors:
-        print(
-            "No director mappings found for this CIN. "
-            "This is not a risk indicator."
-        )
-        return
+    assert len(directors) > 0, "Expected directors for test company"
 
     director_ids = [d["din"] for d in directors]
     exposure = get_director_exposure(
@@ -37,16 +31,12 @@ def main():
 
     print("\nPASS: Director analysis executed successfully.")
 
-
-    from agents.director_intelligence import get_director_exposure
-
-result = get_director_exposure(["10863614"])
-
-print(result)
-
-assert result["10863614"]["total_company_count"] == 2
-print("PASS: Multiple-company exposure verified.")
+    result = get_director_exposure(["SYN00001"])
+    assert "SYN00001" in result
+    assert result["SYN00001"]["total_company_count"] >= 2
+    print("PASS: Multiple-company exposure verified.")
 
 
 if __name__ == "__main__":
-    main()
+    test_director_intelligence()
+

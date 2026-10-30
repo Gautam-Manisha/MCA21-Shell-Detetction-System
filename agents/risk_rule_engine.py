@@ -16,6 +16,16 @@ def evaluate_risk(
 
     # Rule 1: Capital anomaly
     capital_ratio = company.get("capital_ratio")
+    if capital_ratio is None:
+        authorized = company.get("authorized_capital")
+        paid_up = company.get("paid_up_capital")
+        if authorized is not None and paid_up is not None:
+            try:
+                paid_up_float = float(paid_up)
+                if paid_up_float > 0:
+                    capital_ratio = round(float(authorized) / paid_up_float, 2)
+            except (ValueError, TypeError, ZeroDivisionError):
+                capital_ratio = None
 
     if capital_ratio is not None:
         evaluated_rules += 1
