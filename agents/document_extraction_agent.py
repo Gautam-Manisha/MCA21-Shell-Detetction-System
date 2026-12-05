@@ -16,11 +16,11 @@ def parse_filing_fields(text: str) -> dict:
         flags=re.IGNORECASE,
     )
 
-    # 8-digit Director Identification Number (DIN)
+    # 8-character Director Identification Number (DIN, numeric or demo SYNxxxxx)
     din_matches = sorted(
         set(
             re.findall(
-                r"\b(?:DIN|Director\s+identification\s+number(?:\s*\(DIN\))?)[:\s#-]*(\d{8})\b",
+                r"\b(?:DIN|Director\s+identification\s+number(?:\s*\(DIN\))?)[:\s#-]*(\d{8}|SYN\d{5})\b",
                 clean_text,
                 flags=re.IGNORECASE,
             )

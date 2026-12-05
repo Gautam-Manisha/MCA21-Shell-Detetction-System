@@ -1,0 +1,44 @@
+[
+  {
+    "section": "Section 12 & Rule 25B",
+    "act": "Companies Act, 2013",
+    "title": "Registered Office & Physical Verification",
+    "tags": ["SHARED_ADDRESS", "mail-drop", "virtual office", "registered address"],
+    "summary": "Every company must maintain a genuine registered office capable of receiving and acknowledging communications. Multiple unrelated entities registered at a single nominal address may trigger physical verification by the Registrar under Rule 25B."
+  },
+  {
+    "section": "Section 89",
+    "act": "Companies Act, 2013",
+    "title": "Declaration in Respect of Beneficial Interest in Any Share",
+    "tags": ["beneficial ownership", "nominee", "layering", "CIRCULAR_OWNERSHIP"],
+    "summary": "Where the registered shareholder does not hold the beneficial interest in shares, both the registered owner and the beneficial owner must file declarations (MGT-4 / MGT-5) with the company, which must file MGT-6 with the Registrar."
+  },
+  {
+    "section": "Section 90 & SBO Rules, 2018",
+    "act": "Companies Act, 2013",
+    "title": "Register of Significant Beneficial Owners (10% Threshold)",
+    "tags": ["SBO", "beneficial owner", "10%", "holding", "subsidiary", "CIRCULAR_OWNERSHIP"],
+    "summary": "Any individual holding indirectly, or together with direct holdings, at least 10% of shares, voting rights, or right to receive distributable dividend, or exercising significant influence/control, must be disclosed as a Significant Beneficial Owner (Form BEN-1 / BEN-2)."
+  },
+  {
+    "section": "Section 165",
+    "act": "Companies Act, 2013",
+    "title": "Number of Directorships",
+    "tags": ["SHARED_DIRECTOR", "director", "proxy", "nominee director", "DIN"],
+    "summary": "Restricts the maximum number of companies in which a person may hold office as a director (up to 20 companies, including max 10 public companies). Concentrated cross-directorships across unrelated entities are a key indicator of nominee/entry-operator networks."
+  },
+  {
+    "section": "Section 248",
+    "act": "Companies Act, 2013",
+    "title": "Power of Registrar to Remove Name of Company (Strike Off)",
+    "tags": ["STRUCK_OFF_STATUS", "strike off", "inactive", "shell company"],
+    "summary": "Authorizes the Registrar to strike off a company's name from the Register of Companies if it fails to commence business within one year of incorporation, is not carrying on any business for two immediately preceding financial years, or fails physical office verification."
+  },
+  {
+    "section": "Section 447 & Capital Rules",
+    "act": "Companies Act, 2013",
+    "title": "Punishment for Fraud & Capital Misrepresentation",
+    "tags": ["CAPITAL_MISMATCH", "authorized capital", "paid-up capital", "fraud", "layering"],
+    "summary": "Covers deceptive acts, wrongful gain/loss, or concealment of true financial substance, including shell entities declaring inflated authorized capital with negligible paid-up capital to facilitate accommodation entries or layering."
+  }
+]

@@ -56,3 +56,7 @@ export async function uploadFilingPdf(file) {
 export function fetchEntityResolution(threshold = 82) {
   return request(`/api/entity-resolution?threshold=${threshold}`);
 }
+
+export function searchLegalClauses(q) {
+  return request(`/api/legal-search?q=${encodeURIComponent(q)}`);
+}
