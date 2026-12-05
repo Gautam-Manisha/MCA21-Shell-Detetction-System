@@ -37,7 +37,8 @@ FastAPI Backend (api.py)
 - **Graph Analytics (`agents/anomaly_reasoning_agent.py` & `agents/network_agent.py`):** NetworkX circular ownership cycle detection (`A -> B -> C -> A`), connected component clustering, and degree centrality hub ranking, visualized with `@xyflow/react`.
 - **Legal RAG (`vector_store/legal_rag.py` & `agents/compliance_rag_agent.py`):** Retrieves relevant Companies Act, 2013 clauses (`Section 12`, `Section 89`, `Section 90 & SBO Rules`, `Section 165`, `Section 248`, `Section 447`) from `data/legal_corpus/companies_act_clauses.json`.
 - **ML Risk Scorer & Ablation Study (`agents/ml_scorer.py`, `agents/verification_agent.py`, `agents/evaluation_agent.py`):** Trains a `RandomForestClassifier` on structural/graph features and compares **Rule-Only vs. ML-Only (5-Fold CV) vs. Hybrid** Precision, Recall, and F1 against Strike-Off ground truth.
-- **Gemini-Style Investigation Copilot (`frontend/`):** Single unified chat interface displaying screening status, AI summary, rule evidence, cited legal sections, interactive network graph, 9-agent execution trace, and human Approve/Dismiss controls.
+- **PDF Investigation Report (`reports/report_generator.py`):** 1-click downloadable Compliance Investigation PDF (`fpdf2`) containing company profile, risk & ML scores, AI summary, directors, legal citations, and human reviewer decision.
+- **Gemini-Style Investigation Copilot (`frontend/`):** Single unified chat interface displaying screening status, AI summary, rule evidence, cited legal sections, interactive network graph, 9-agent execution trace, human Approve/Dismiss controls, and PDF export.
 
 ---
 
@@ -68,11 +69,14 @@ FastAPI Backend (api.py)
 │   └── App.jsx
 ├── pipeline/
 │   └── langgraph_pipeline.py
+├── reports/
+│   └── report_generator.py
 ├── tests/
 │   ├── test_mvp.py
 │   ├── test_phase1.py
 │   ├── test_phase2.py
-│   └── test_phase3.py
+│   ├── test_phase3.py
+│   └── test_phase4.py
 ├── vector_store/
 │   └── legal_rag.py
 ├── api.py
@@ -117,6 +121,7 @@ FastAPI Backend (api.py)
 - `POST /api/documents/upload` — Extract fields from an uploaded AOC-4 / MGT-7 PDF
 - `GET /api/entity-resolution` — Scan directors & addresses for fuzzy-matched variants
 - `GET /api/legal-search?q=...` — Query Companies Act, 2013 clauses via RAG
+- `GET /api/cases/{cin}/report` — Download 1-click Compliance Investigation PDF report
 
 ---
 

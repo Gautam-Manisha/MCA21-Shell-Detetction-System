@@ -1,6 +1,7 @@
 import React, { useState } from "react";
-import { CheckCircle2, Network, XCircle } from "lucide-react";
+import { CheckCircle2, Download, Network, XCircle } from "lucide-react";
 import { NetworkGraph } from "./NetworkGraph";
+import { getReportDownloadUrl } from "../services/api";
 
 function statusBadgeClass(status) {
   if (status === "FLAGGED") return "badge flagged";
@@ -297,6 +298,21 @@ export function AnalysisCard({
         <button className="btn-dismiss" onClick={() => onDecision("DISMISSED")}>
           <XCircle size={14} style={{ marginRight: 4 }} /> Dismiss
         </button>
+        <a
+          className="btn-sm"
+          href={getReportDownloadUrl(analysis.cin)}
+          target="_blank"
+          rel="noreferrer"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            gap: 5,
+            textDecoration: "none",
+            padding: "8px 12px",
+          }}
+        >
+          <Download size={14} /> Download Investigation Report (PDF)
+        </a>
       </div>
     </div>
   );

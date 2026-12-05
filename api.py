@@ -3,7 +3,7 @@ import os
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Response, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
@@ -16,6 +16,7 @@ from agents.document_extraction_agent import extract_from_pdf
 from agents.entity_resolution_agent import run_entity_resolution
 from agents.compliance_rag_agent import search_legal_corpus
 from pipeline.langgraph_pipeline import run_langgraph_pipeline
+from reports.report_generator import generate_case_pdf
 
 UPLOAD_DIR = Path("data/uploads")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -234,3 +235,20 @@ def legal_search(q: str):
     if not q or not q.strip():
         raise HTTPException(status_code=400, detail="Query string 'q' is required.")
     return {"query": q.strip(), "clauses": search_legal_corpus(q.strip())}
+
+
+@app.get("/api/cases/{cin}/report")
+def download_case_report(cin: str):
+    """Generate and download a PDF Compliance Investigation Report."""
+    clean_cin = cin.strip().upper()
+    pdf_bytes = generate_case_pdf(clean_cin)
+    if pdf_bytes is None:
+        raise HTTPException(status_code=404, detail="Company CIN not found.")
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="investigation_{clean_cin}.pdf"'
+        },
+    )

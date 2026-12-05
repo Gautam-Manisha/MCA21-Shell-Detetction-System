@@ -60,3 +60,7 @@ export function fetchEntityResolution(threshold = 82) {
 export function searchLegalClauses(q) {
   return request(`/api/legal-search?q=${encodeURIComponent(q)}`);
 }
+
+export function getReportDownloadUrl(cin) {
+  return `${API_BASE}/api/cases/${encodeURIComponent(cin)}/report`;
+}
