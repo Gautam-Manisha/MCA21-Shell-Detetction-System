@@ -14,6 +14,8 @@ from agents.explanation_agent import generate_explanation
 from agents.evaluation_agent import evaluate_dataset
 from agents.document_extraction_agent import extract_from_pdf
 from agents.entity_resolution_agent import run_entity_resolution
+from agents.compliance_rag_agent import search_legal_corpus
+from pipeline.langgraph_pipeline import run_langgraph_pipeline
 
 UPLOAD_DIR = Path("data/uploads")
 UPLOAD_DIR.mkdir(parents=True, exist_ok=True)
@@ -90,14 +92,8 @@ def list_companies(limit: int = 50):
 
 @app.post("/api/analyze")
 def analyze(req: AnalyzeRequest):
-    """Run rule engine + explanation for a CIN and save result to cases."""
+    """Run the 9-agent LangGraph pipeline for a CIN and save result to cases."""
     cin = req.cin.strip().upper()
-    result = evaluate_company(cin)
-
-    if result["status"] == "NOT FOUND":
-        raise HTTPException(status_code=404, detail="Company CIN not found in database.")
-
-    company_name = (result["company"] or {}).get("company_name") or cin
 
     # Check if an explanation and reviewer decision already exist in cases
     reviewer_decision = "PENDING"
@@ -115,20 +111,15 @@ def analyze(req: AnalyzeRequest):
             if existing:
                 cached_explanation, reviewer_decision, reviewer_note = existing
 
-    if cached_explanation:
-        explanation_text = cached_explanation
-        explanation_source = "cached"
-    else:
-        exp = generate_explanation(
-            company_name=company_name,
-            cin=cin,
-            status=result["status"],
-            risk_score=result["risk_score"],
-            reasons=result["reasons"],
-            evidence=result["evidence"],
-        )
-        explanation_text = exp["text"]
-        explanation_source = exp["source"]
+    state = run_langgraph_pipeline(cin, cached_explanation=cached_explanation)
+    result = state["rule_result"]
+
+    if result["status"] == "NOT FOUND":
+        raise HTTPException(status_code=404, detail="Company CIN not found in database.")
+
+    company_name = (result["company"] or {}).get("company_name") or cin
+    explanation_text = state.get("explanation", "")
+    explanation_source = state.get("explanation_source", "fallback_template")
 
     # Save or update the case in PostgreSQL
     upsert_sql = """
@@ -167,6 +158,11 @@ def analyze(req: AnalyzeRequest):
         "explanation_source": explanation_source,
         "reviewer_decision": reviewer_decision,
         "reviewer_note": reviewer_note or "",
+        "graph_analytics": state.get("graph_analytics", {}),
+        "legal_citations": state.get("legal_citations", []),
+        "ml_result": state.get("ml_result", {}),
+        "verification": state.get("verification", {}),
+        "agent_trace": state.get("trace", []),
     }
 
 
@@ -230,3 +226,11 @@ def entity_resolution(threshold: int = 82):
     if threshold < 50 or threshold > 100:
         raise HTTPException(status_code=400, detail="Threshold must be between 50 and 100.")
     return run_entity_resolution(threshold=threshold)
+
+
+@app.get("/api/legal-search")
+def legal_search(q: str):
+    """Retrieve matching Companies Act, 2013 clauses via RAG."""
+    if not q or not q.strip():
+        raise HTTPException(status_code=400, detail="Query string 'q' is required.")
+    return {"query": q.strip(), "clauses": search_legal_corpus(q.strip())}

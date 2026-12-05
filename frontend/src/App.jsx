@@ -16,6 +16,7 @@ import {
   fetchEntityResolution,
   fetchEvaluation,
   saveCaseDecision,
+  searchLegalClauses,
   uploadFilingPdf,
 } from "./services/api";
 import { AnalysisCard } from "./components/AnalysisCard";
@@ -129,6 +130,22 @@ function App() {
           role: "assistant",
           kind: "company_list",
           data: listData.companies || [],
+        });
+        return;
+      }
+
+      if (
+        lower.includes("section") ||
+        lower.includes("sbo") ||
+        lower.includes("legal") ||
+        lower.includes("companies act")
+      ) {
+        const legalData = await searchLegalClauses(promptText);
+        appendMessage(chatId, shortTitle, {
+          id: `${Date.now()}-a`,
+          role: "assistant",
+          kind: "legal_search",
+          data: legalData,
         });
         return;
       }
@@ -421,6 +438,33 @@ function App() {
                               </div>
                             </div>
                           </div>
+                          {(msg.data.ablation_study || []).length > 0 && (
+                            <div style={{ marginTop: 14 }}>
+                              <div className="section-heading">
+                                Ablation Study (Rule-Only vs ML-Only vs Hybrid)
+                              </div>
+                              <table className="data-table">
+                                <thead>
+                                  <tr>
+                                    <th>Model Variant</th>
+                                    <th>Precision</th>
+                                    <th>Recall</th>
+                                    <th>F1 Score</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {msg.data.ablation_study.map((row, idx) => (
+                                    <tr key={idx}>
+                                      <td style={{ fontWeight: 600 }}>{row.model}</td>
+                                      <td>{(row.precision * 100).toFixed(1)}%</td>
+                                      <td>{(row.recall * 100).toFixed(1)}%</td>
+                                      <td>{(row.f1_score * 100).toFixed(1)}%</td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
                         </div>
                       )}
 
@@ -500,6 +544,33 @@ function App() {
                               ))}
                             </tbody>
                           </table>
+                        </div>
+                      )}
+
+                      {msg.kind === "legal_search" && (
+                        <div className="report-card">
+                          <div className="report-header">
+                            <h2 className="report-title">Companies Act, 2013 — Legal RAG Results</h2>
+                            <span className="badge neutral">{msg.data.clauses?.length || 0} Clauses</span>
+                          </div>
+                          {(msg.data.clauses || []).length === 0 ? (
+                            <p className="muted">No matching clauses found for this query.</p>
+                          ) : (
+                            <div className="rule-grid">
+                              {msg.data.clauses.map((cl, i) => (
+                                <div key={i} className="rule-card" style={{ borderLeft: "4px solid #2563eb" }}>
+                                  <div className="rule-top">
+                                    <span>{cl.section}</span>
+                                    <span className="badge neutral">
+                                      Match {(cl.relevance_score * 100).toFixed(0)}%
+                                    </span>
+                                  </div>
+                                  <div style={{ fontWeight: 600, marginBottom: 4 }}>{cl.title}</div>
+                                  <div className="muted">{cl.summary}</div>
+                                </div>
+                              ))}
+                            </div>
+                          )}
                         </div>
                       )}
 

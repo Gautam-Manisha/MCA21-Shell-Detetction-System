@@ -23,6 +23,7 @@ export function AnalysisCard({
   onAnalyzeCin,
 }) {
   const [showGraph, setShowGraph] = useState(true);
+  const [showTrace, setShowTrace] = useState(false);
 
   return (
     <div className="report-card">
@@ -73,6 +74,20 @@ export function AnalysisCard({
             {analysis.company?.address_company_count ?? "-"} entities
           </div>
         </div>
+        {analysis.ml_result && (
+          <div className="meta-item">
+            <div className="meta-label">ML Risk Probability (RandomForest)</div>
+            <div className="meta-value">{analysis.ml_result.ml_probability}%</div>
+          </div>
+        )}
+        {analysis.verification && (
+          <div className="meta-item">
+            <div className="meta-label">Verification Confidence</div>
+            <div className="meta-value">
+              {analysis.verification.confidence_score}% ({analysis.verification.signal_agreement})
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="section-heading">Rule-by-Rule Evidence</div>
@@ -151,6 +166,26 @@ export function AnalysisCard({
         </div>
       </div>
 
+      {(analysis.legal_citations || []).length > 0 && (
+        <div>
+          <div className="section-heading">Cited Legal Clauses (Companies Act RAG)</div>
+          <div className="rule-grid">
+            {analysis.legal_citations.map((clause, idx) => (
+              <div key={idx} className="rule-card" style={{ borderLeft: "4px solid #2563eb" }}>
+                <div className="rule-top">
+                  <span>{clause.section}</span>
+                  <span className="badge neutral">
+                    Match {(clause.relevance_score * 100).toFixed(0)}%
+                  </span>
+                </div>
+                <div style={{ fontWeight: 600, marginBottom: 4 }}>{clause.title}</div>
+                <div className="muted">{clause.summary}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="section-heading">
         <span>
           Directors ({analysis.directors?.length || 0}) &amp; Relationship Network
@@ -160,6 +195,24 @@ export function AnalysisCard({
           {showGraph ? "Hide Graph" : "Show Graph"}
         </button>
       </div>
+
+      {analysis.graph_analytics && (
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 10 }}>
+          <span className="badge neutral">
+            Cluster: {analysis.graph_analytics.company_count_in_cluster} connected companies
+          </span>
+          {(analysis.graph_analytics.top_hubs || []).slice(0, 2).map((hub) => (
+            <span key={hub.id} className="badge neutral">
+              Hub ({hub.type}): {hub.label} ({hub.degree} links)
+            </span>
+          ))}
+          {analysis.graph_analytics.has_circular_ownership && (
+            <span className="badge flagged">
+              Circular Ownership Cycle: {analysis.graph_analytics.circular_cycles[0].join(" -> ")}
+            </span>
+          )}
+        </div>
+      )}
 
       {(analysis.directors || []).length > 0 && (
         <table className="data-table" style={{ marginBottom: 10 }}>
@@ -184,6 +237,51 @@ export function AnalysisCard({
 
       {showGraph && (
         <NetworkGraph network={network} onSelectCin={onAnalyzeCin} />
+      )}
+
+      {(analysis.agent_trace || []).length > 0 && (
+        <div style={{ marginTop: 14 }}>
+          <div className="section-heading">
+            <span>LangGraph 9-Agent Execution Trace</span>
+            <button className="btn-sm" onClick={() => setShowTrace(!showTrace)}>
+              {showTrace ? "Hide Trace" : `Show Trace (${analysis.agent_trace.length} Agents)`}
+            </button>
+          </div>
+          {showTrace && (
+            <table className="data-table">
+              <thead>
+                <tr>
+                  <th>Agent</th>
+                  <th>Status</th>
+                  <th>Time</th>
+                  <th>Output Detail</th>
+                </tr>
+              </thead>
+              <tbody>
+                {analysis.agent_trace.map((step, idx) => (
+                  <tr key={idx}>
+                    <td style={{ fontWeight: 500 }}>{step.agent}</td>
+                    <td>
+                      <span
+                        className={
+                          step.status === "Done"
+                            ? "badge clean"
+                            : step.status === "Skipped"
+                            ? "badge neutral"
+                            : "badge insufficient"
+                        }
+                      >
+                        {step.status}
+                      </span>
+                    </td>
+                    <td>{step.duration_ms} ms</td>
+                    <td className="muted">{step.detail}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
       )}
 
       <div className="decision-bar">
